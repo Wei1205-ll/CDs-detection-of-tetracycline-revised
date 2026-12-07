@@ -133,6 +133,17 @@ def save_exp_params(
     out_dir.mkdir(parents=True, exist_ok=True)
     corr = exp_train.build_response_feature_table(data.train_df, features)
     fitted, best_id = fit_exp_bundle(exp_train, data.y_train, corr, features, params)
+
+    selected_channel = str(params["selected_channel"])
+    if selected_channel == "feature_best":
+        selected_fit_id = best_id
+    elif selected_channel in {"feature_mean", "feature_median"}:
+        selected_fit_id = None
+    else:
+        selected_fit_id = f"{selected_channel}__{params['response_model']}"
+        if selected_fit_id not in fitted:
+            raise ValueError(f"Selected EXP fit was not fitted: {selected_fit_id}")
+
     rows: list[dict[str, Any]] = []
     for fit_id, spec in fitted.items():
         feature = str(spec["channel"])
@@ -154,13 +165,13 @@ def save_exp_params(
                 "conc_max": spec["conc_max"],
                 "inv_r2": metric["r2"],
                 "inv_rmse": metric["rmse"],
-                "selected_for_mode": fit_id == best_id,
+                "selected_for_mode": fit_id == selected_fit_id,
             }
         )
+
     params_path = out_dir / "exp_fit_params.csv"
     pd.DataFrame(rows).to_csv(params_path, index=False, float_format=CSV_FLOAT_FORMAT)
     return params_path
-
 
 def save_gs_model(
     gs_train: Any,

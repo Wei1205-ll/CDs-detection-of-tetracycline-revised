@@ -145,22 +145,65 @@ def load_raw_image(path: Path) -> Tuple[np.ndarray, Dict[str, Any]]:
         return np.stack([r, g1, g2, b], axis=-1), metadata
 
 
-def channel_stats(raw_channels: np.ndarray, mask: np.ndarray, prefix: str) -> Dict[str, float]:
+def channel_stats(
+    raw_channels: np.ndarray,
+    mask: np.ndarray,
+    prefix: str,
+    *,
+    trim_fraction: float = 0.0,
+) -> Dict[str, float]:
     stats: Dict[str, float] = {}
     valid = mask > 0
-    if int(np.sum(valid)) == 0:
+    if not np.any(valid):
         raise ValueError(f"{prefix} mask is empty. Please adjust ROI/BG boxes.")
+
     for idx, name in enumerate(RAW_CHANNELS):
         values = raw_channels[:, :, idx][valid]
-        stats[f"{prefix}_{name}_mean"] = float(np.mean(values))
+        mean_values = values
+
+        if trim_fraction > 0.0:
+            finite = values[np.isfinite(values)].astype(float)
+            mean_values = finite
+            if finite.size:
+                low, high = np.quantile(
+                    finite, [trim_fraction, 1.0 - trim_fraction]
+                )
+                trimmed = finite[(finite >= low) & (finite <= high)]
+                if trimmed.size:
+                    mean_values = trimmed
+
+        stats[f"{prefix}_{name}_mean"] = (
+            float(np.mean(mean_values)) if mean_values.size else 0.0
+        )
         stats[f"{prefix}_{name}_var"] = float(np.var(values))
+
     return stats
 
 
-def build_roi_record(filename: str, raw_channels: np.ndarray, state: SelectionState, metadata: Dict[str, Any]) -> Dict[str, Any]:
+def build_roi_record(
+    filename: str,
+    raw_channels: np.ndarray,
+    state: SelectionState,
+    metadata: Dict[str, Any],
+    *,
+    use_offline_roi: bool = False,
+) -> Dict[str, Any]:
     shape = raw_channels.shape[:2]
-    roi_mask = create_box_mask(shape, state.roi)
+    measurement_roi = state.roi
+    trim_fraction = 0.0
+
+    if use_offline_roi:
+        measurement_roi = RectSelection(
+            center=state.roi.center,
+            width=max(1.0, state.roi.width * 0.4),
+            height=max(1.0, state.roi.height * 0.4),
+            angle_deg=state.roi.angle_deg,
+        )
+        trim_fraction = 0.08
+
+    roi_mask = create_box_mask(shape, measurement_roi)
     bg_mask = create_bg_mask(shape, state)
+
     record: Dict[str, Any] = {
         "filename": filename,
         "exposure_time": metadata.get("exposure_time") or DEFAULT_EXPOSURE_TIME,
@@ -179,8 +222,9 @@ def build_roi_record(filename: str, raw_channels: np.ndarray, state: SelectionSt
         "bg_outer_height": state.bg_outer.height,
         "bg_angle_deg": state.bg_outer.angle_deg,
     }
-    record.update(channel_stats(raw_channels, roi_mask, "roi"))
-    record.update(channel_stats(raw_channels, bg_mask, "bg"))
+    record.update(channel_stats(raw_channels, roi_mask, "roi", trim_fraction=trim_fraction))
+    record.update(channel_stats(raw_channels, bg_mask, "bg", trim_fraction=trim_fraction))
+
     return record
 
 
@@ -368,27 +412,52 @@ class ModelStore:
         cache_key = (phone_key, "exp")
         if cache_key not in self._cache:
             df = pd.read_csv(self.path_for(phone_key, "exp_params"))
-            score_col = "inv_r2" if "inv_r2" in df.columns else "r2"
-            if score_col in df.columns:
-                df = df.copy()
-                df[score_col] = pd.to_numeric(df[score_col], errors="coerce")
-                selected = df[np.isfinite(df[score_col])].sort_values(score_col, ascending=False).iloc[0]
+
+            if phone_key == "current_work":
+                if "selected_for_mode" not in df.columns:
+                    raise ValueError("EXP parameter table is missing selected_for_mode.")
+
+                marked = df["selected_for_mode"].astype(str).str.strip().str.lower()
+                selected_rows = df.loc[marked.eq("true")]
+                if len(selected_rows) != 1:
+                    raise ValueError("Expected exactly one selected EXP fit.")
+                selected = selected_rows.iloc[0]
             else:
-                selected = df.iloc[0]
+                score_col = "inv_r2" if "inv_r2" in df.columns else "r2"
+                if score_col in df.columns:
+                    df = df.copy()
+                    df[score_col] = pd.to_numeric(df[score_col], errors="coerce")
+                    selected = (
+                        df[np.isfinite(df[score_col])]
+                        .sort_values(score_col, ascending=False)
+                        .iloc[0]
+                    )
+                else:
+                    selected = df.iloc[0]
+
             self._cache[cache_key] = (df, selected)
 
         _, selected = self._cache[cache_key]
         channel = str(selected["channel"])
-        model_name = str(selected["model"]) if "model" in selected.index and pd.notna(selected.get("model")) else "exponential_c0"
-        if "params" in selected.index and pd.notna(selected.get("params")):
-            params = [float(value) for value in str(selected["params"]).split(";") if value != ""]
+        model_name = (
+            str(selected["model"])
+            if pd.notna(selected.get("model"))
+            else "exponential_c0"
+        )
+        if pd.notna(selected.get("params")):
+            params = [
+                float(part) for part in str(selected["params"]).split(";") if part
+            ]
         else:
             params = [
                 float(selected[name])
                 for name in ("a", "b", "c")
                 if name in selected.index and pd.notna(selected.get(name))
             ]
-        features = build_feature_dict(record, g_mode="avg", use_bg=True, bg_correction="subtract")
+
+        features = build_feature_dict(
+            record, g_mode="avg", use_bg=True, bg_correction="subtract"
+        )
         if channel in features:
             value = float(features[channel])
         elif channel.endswith("_per_exp") and channel[:-8] in features:
@@ -396,8 +465,28 @@ class ModelStore:
             value = float(features[channel[:-8]]) / exposure
         else:
             raise ValueError(f"Cannot build EXP channel '{channel}' from current ROI result.")
+
+        if phone_key == "current_work":
+            conc_min = float(selected["conc_min"])
+            conc_max = float(selected["conc_max"])
+            if not (np.isfinite(conc_min) and np.isfinite(conc_max) and conc_min < conc_max):
+                raise ValueError("EXP fit has an invalid concentration range.")
+            if not np.isfinite(value):
+                raise ValueError("EXP input signal is not finite.")
+
+            grid = np.linspace(conc_min, conc_max, 5000)
+            response = predict_exp_response(grid, model_name, params)
+            valid = np.isfinite(response)
+            if not np.any(valid):
+                raise ValueError("EXP fit produced no finite response.")
+
+            nearest = int(np.argmin(np.abs(response[valid] - value)))
+            prediction = float(grid[valid][nearest])
+        else:
+            prediction = predict_exp_value(value, model_name, params)
+
         return {
-            "prediction": predict_exp_value(value, model_name, params),
+            "prediction": prediction,
             "model": "EXP",
             "channel": channel,
             "value": value,
@@ -775,17 +864,26 @@ class MainWindow(QMainWindow):
 
     def predict(self) -> None:
         if self.raw_channels is None or self.canvas.state is None or self.image_path is None:
-            QMessageBox.warning(self, "No image", "Please open a DNG image and select ROI/BG first.")
+            QMessageBox.warning(
+                self, "No image", "Please open a DNG image and select ROI/BG first."
+            )
             return
+
         phone_key = str(self.phone_combo.currentData())
         model_key = str(self.model_combo.currentData())
+
         try:
-            record = build_roi_record(self.image_path.name, self.raw_channels, self.canvas.state, self.metadata)
+            record = build_roi_record(
+                self.image_path.name,
+                self.raw_channels,
+                self.canvas.state,
+                self.metadata,
+                use_offline_roi=(phone_key == "current_work"),
+            )
             result = self.model_store.predict(phone_key, model_key, record)
         except Exception as exc:
             QMessageBox.critical(self, "Prediction failed", str(exc))
-            return
-
+        return    
         lines = [
             f"Image: {self.image_path.name}",
             f"Phone: {self.model_store.display_name(phone_key)}",
