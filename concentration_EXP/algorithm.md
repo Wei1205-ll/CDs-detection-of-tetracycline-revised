@@ -1,6 +1,6 @@
 # concentration_EXP 代码说明
 
-本目录实现基于多种响应函数的浓度-光强拟合。代码直接使用 ROI-BG 后的 RAW 通道光强拟合浓度响应，并通过数值反演得到浓度：
+本目录实现基于多种响应函数的浓度-光强拟合。代码将 ROI/BG 信号或其派生特征作为响应，拟合后通过数值反演得到浓度：
 
 ```text
 I(C) = a * exp(b*C)
@@ -9,12 +9,12 @@ I(C) = m*C + k
 I(C) = q*C^2 + m*C + k
 ```
 
-其中 `C` 为浓度，`I` 为背景扣除后的通道光强。当前实现将每个光强通道与每种函数逐一拟合，并默认选择训练集反演浓度 `inv_r2` 最高的 `channel__model` 组合作为最终预测模型。
+其中 `C` 为浓度，`I` 为拟合的信号或特征。独立训练默认对三项对数特征拟合多种响应函数，并在 `ln_G_sig` 的拟合中选择 `inv_r2` 最高的一项。主线重建使用寻优记录中指定的响应函数和通道。
 
 ## 代码文件
 
-- `config.py`: 定义默认输入、输出目录和文件名。默认输入是 `dataset/food/roi_detailed_statistics.csv`，默认输出目录是 `concentration_EXP/exp_fit_output/`，默认通道策略是 `light_best`。
-- `physics_features.py`: 解析文件名中的浓度和曝光时间，并提供通用物理特征工具。
+- `config.py`: 定义默认输入、输出目录和文件名。默认训练输入是 `dataset/train/roi_results/roi_detailed_statistics.csv`，输出目录是 `concentration_EXP/exp_fit_output/`，默认选中 `ln_G_sig`。
+- `physics_features.py`: 接入 `concentration_features.py` 的公共特征和文件名解析接口。
 - `train.py`: 训练入口。读取 ROI 统计 CSV，构造背景扣除光强，拟合各通道多种响应模型，保存参数、训练集拟合值、浓度反演结果和评估图。
 - `predict.py`: 预测入口。读取训练阶段保存的 `exp_fit_params.csv`，对新的 ROI CSV 构造同样的背景扣除光强并反演浓度。
 - `example.py`: 示例调用脚本，用于演示训练或预测流程。
@@ -23,7 +23,7 @@ I(C) = q*C^2 + m*C + k
 
 训练和预测都依赖 `roi_detailed_statistics.csv`。核心列包括：
 
-- `filename`: 用于解析真实浓度。支持纯数字文件名，也支持从文件名中提取第一个数字。
+- `filename`: 用于解析真实浓度，支持纯浓度文件名和 `食品-批次-浓度.dng` 等格式。
 - `roi_R_mean`, `roi_G1_mean`, `roi_G2_mean`, `roi_B_mean`: ROI 区域四个 Bayer 通道均值。
 - `bg_R_mean`, `bg_G1_mean`, `bg_G2_mean`, `bg_B_mean`: 背景区域四个 Bayer 通道均值。
 - `exposure_time`: 可选。缺失时会尝试从文件名解析，仍缺失则使用同表中第一个有效曝光时间，最终兜底为 `1.0`。
@@ -40,20 +40,14 @@ B_sig  = max(roi_B_mean  - bg_B_mean,  0.1)
 G_sig  = (G1_sig + G2_sig) / 2
 ```
 
-实际参与拟合的通道为：
-
-```text
-R_sig, G1_sig, G2_sig, G_sig, B_sig
-```
-
-代码也会生成 `*_per_exp` 作为诊断输出，但默认不参与拟合和通道选择。
+这些为基础响应通道。默认特征清单是 `ln_R_sig`、`ln_G_sig`、`ln_B_sig`，由公共特征模块构造。清空 `--feature-list` 后可使用基础响应通道。代码也会生成 `*_per_exp` 诊断列。
 
 ## 训练流程
 
 1. 读取 ROI CSV，检查空表和必要列。
 2. 从 `filename` 解析 `conc_true`，丢弃无法解析浓度的样品，并按浓度排序。
-3. 计算 `R_sig/G1_sig/G2_sig/G_sig/B_sig`。
-4. 对每个通道拟合以下响应模型：
+3. 计算背景校正信号，再按特征清单构造响应列。
+4. 对每个响应列拟合以下模型：
 
    ```text
    exponential_c0:     I(C) = a * exp(b*C), c fixed at 0
@@ -63,7 +57,7 @@ R_sig, G1_sig, G2_sig, G_sig, B_sig
    ```
 
    指数模型通过 `curve_fit` 拟合并约束 `b <= 0`；线性和二次模型通过加权 `polyfit` 拟合。
-5. 样品权重使用 `sqrt(C + weight_eps)` 或等价加权。默认 `weight_eps=5.0`，低浓度样品获得相对更高权重。
+5. 样品权重使用 `sqrt(C + weight_eps)` 或等价加权。默认 `weight_eps=0.0`，低浓度样品获得相对更高权重。
 6. 对每个 `channel__model` 计算光强拟合指标 `r2/rmse`，再用数值反演浓度计算 `inv_r2/inv_rmse`。
 7. 根据 `--channel` 决定最终浓度：
    - `light_best`: 选择 `inv_r2` 最高的 `channel__model`。
@@ -79,7 +73,7 @@ R_sig, G1_sig, G2_sig, G_sig, B_sig
 
 1. 读取 `exp_fit_params.csv` 中各 `channel__model` 的模型类型和参数。
 2. 若请求 `light_best`，根据参数文件中的 `inv_r2` 选择具体 `fit_id`。
-3. 读取新的 ROI CSV 并重新计算背景扣除光强。
+3. 读取新的 ROI CSV，按参数表中的通道或特征名重建响应值。
 4. 用保存的响应模型参数在训练浓度范围内做数值反演。
 5. 如果文件名能解析出真实浓度，则额外输出 `conc_true` 和 `residual`。
 
@@ -107,6 +101,6 @@ concentration_EXP/exp_fit_output/
 
 ```bash
 python concentration_EXP/train.py
-python concentration_EXP/train.py --roi-csv dataset/food/roi_detailed_statistics.csv --channel G_sig
-python concentration_EXP/predict.py --params concentration_EXP/exp_fit_output/exp_fit_params.csv --roi-csv dataset/food/roi_detailed_statistics.csv
+python concentration_EXP/train.py --roi-csv dataset/train/roi_results/roi_detailed_statistics.csv --channel ln_G_sig
+python concentration_EXP/predict.py --channel ln_G_sig --roi-csv dataset/test/roi_results/roi_detailed_statistics.csv
 ```

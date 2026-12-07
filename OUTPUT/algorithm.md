@@ -1,133 +1,58 @@
-# OUTPUT 批处理脚本说明
+# 浓度模型重建与评估
 
-本目录主要保存训练和预测输出，同时包含两个批处理脚本，用来把 `dataset` 下的 ROI 统计文件批量送入三个浓度反演方法。
+`run_best_models_and_recovery.py` 从已保存的 ROI 统计表和寻优排名重建 Ridge、EXP、GS 模型，生成训练集、测试集和留一法的预测及回收率汇总。历史批处理入口是 `run_dataset_concentration_training.sh`、`predict_dataset_concentration_training.sh` 和 `predict_dataset_concentration_training_n.sh`，其使用的数据集目录和输出结构见各脚本的环境变量。
 
-## 主要代码
+## 输入与评估模式
 
-- `run_dataset_concentration_training.sh`: 递归查找训练集 ROI CSV，依次训练 EXP、GS、RGB/Ridge 三类模型。
-- `predict_dataset_concentration_training.sh`: 使用指定训练集模型预测 `food` 测试集，并按鸡肉/鸡蛋分组评估。
+- 训练集默认读取 `dataset/train/roi_results/roi_detailed_statistics.csv`，共 19 条记录。
+- 食品测试集默认读取 `dataset/test/roi_results/roi_detailed_statistics.csv`，共 66 条记录。
+- 主线读取 `concentration` 作为真实浓度，空值由 `filename` 补齐。根据文件名识别鸡肉和鸡蛋组。
+- `read_best()` 从 `optimization/{test,LOO}/{ridge,exp,gs}/OUTPUT/all_trials_ranked.csv` 读取首条配置，包括特征清单及超参数。
 
-## 训练脚本输入
+| 模式 | 采用的寻优配置 | 预测对象 |
+|---|---|---|
+| `train` | `test` | 在完整训练集上拟合，再预测这 19 条训练记录。 |
+| `test` | `test` | 在完整训练集上拟合，再预测 66 条食品测试记录。 |
+| `LOO` | `LOO` | 对训练集逐条留出，每折用其余 18 条拟合，再预测留出记录。 |
 
-算法层面的输入是：
+`best_loo` 保存的是用 LOO 配置在**完整训练集**上拟合的模型。逐折预测保存在 `OUTPUT/LOO`。GS 评估使用后验中位数，留一法每折使用基础种子加上从 1 开始的折编号。
 
-- 多个训练数据集的 `roi_detailed_statistics.csv`。
-- 每行样品的 `filename`，用于解析真实浓度。
-- 三个反演方法需要的 ROI/BG 统计列。
+## 运行与产物
 
-实际默认输入：
-
-- 搜索目录：`dataset`
-- 匹配文件：`roi_detailed_statistics.csv`
-- 测试集名称：`food`
-- Python 环境：`.venv/bin/python`
-
-环境变量：
-
-- `DATASET_DIR`: 覆盖数据集根目录。
-- `OUTPUT_DIR`: 覆盖输出根目录。
-- `VENV_DIR`: 覆盖虚拟环境目录。
-- `TEST_DATASET_NAME`: 默认 `food`，该数据集会跳过训练。
-- `ROI_CSV_NAME`: 默认 `roi_detailed_statistics.csv`。
-
-## 训练脚本流程
-
-1. 在 `DATASET_DIR` 下递归查找 `ROI_CSV_NAME`。
-2. 跳过路径第一层目录名等于 `TEST_DATASET_NAME` 的 CSV。
-3. 对每个训练 CSV 建立对应输出目录：
-
-   ```text
-   OUTPUT/<relative_csv_directory>/
-   ```
-
-4. 调用：
-   - `concentration_EXP/train.py`
-   - `concentration_GS/train.py`
-   - `concentration_regression/train.py`
-5. 分别保存模型、预测、LOO、系数、概率表、图和日志。
-
-## 训练脚本输出
-
-算法层面的输出是：
-
-- 每个训练数据集对应的三类模型。
-- 训练集预测和 LOO 评估。
-- 可视化图和日志。
-
-实际输出示例：
-
-- `OUTPUT/mate20x/exp_fit_params.csv`
-- `OUTPUT/mate20x/gs_amortized_posterior_model.pt`
-- `OUTPUT/mate20x/rgb_concentration_model.pkl`
-- `OUTPUT/mate20x/rgb_ridge_predictions_loo.csv`
-- `OUTPUT/mate20x/*_train.log`
-
-## 预测脚本输入
-
-算法层面的输入是：
-
-- 一个测试集 ROI CSV。
-- 已训练的 EXP 参数、RGB/Ridge 模型和 GS 模型。
-- 文件名中的真实浓度和样品类型。
-
-实际默认输入：
-
-- 测试 CSV：`dataset/food/roi_detailed_statistics.csv`
-- 模型目录：`OUTPUT/mate20x`
-- 输出目录：`OUTPUT/food/mate20x_model_predictions`
-
-环境变量：
-
-- `ROI_CSV`: 覆盖测试 CSV。
-- `MODEL_DIR`: 覆盖模型目录。
-- `PRED_OUTPUT_DIR`: 覆盖预测输出目录。
-- `EXP_PARAMS`, `RGB_MODEL`, `GS_MODEL`: 分别覆盖三个模型文件。
-
-## 预测脚本流程
-
-1. 使用 EXP 参数预测测试 CSV，输出 `exp_predictions.csv`。
-2. 使用 Ridge 模型预测，输出 `rgb_predictions.csv`。
-3. 使用 GS 模型预测，输出后验摘要和概率表。
-4. 从 `filename` 提取真实浓度：
-
-   ```text
-   chicken120.dng -> 120
-   egg90.dng -> 90
-   ```
-
-5. 从 `filename` 提取样品组：
-
-   ```text
-   chicken* -> chicken
-   egg*     -> egg
-   ```
-
-6. 分别对 `all`、`chicken`、`egg` 计算 R2、RMSE、MAE、mean error、median abs error、max abs error。
-7. 输出总图和分组图。
-
-## 预测脚本输出
-
-算法层面的输出是：
-
-- 三类模型的测试集预测浓度。
-- GS 的后验分布和概率表。
-- 总体和分组预测精度。
-
-实际默认输出：
-
-- `OUTPUT/food/mate20x_model_predictions/exp_predictions.csv`
-- `OUTPUT/food/mate20x_model_predictions/rgb_predictions.csv`
-- `OUTPUT/food/mate20x_model_predictions/gs_posterior_summary.csv`
-- `OUTPUT/food/mate20x_model_predictions/gs_posterior_probabilities.csv`
-- `OUTPUT/food/mate20x_model_predictions/prediction_metrics.csv`
-- `OUTPUT/food/mate20x_model_predictions/prediction_metrics.txt`
-- `OUTPUT/food/mate20x_model_predictions/prediction_evaluation.png`
-- `OUTPUT/food/mate20x_model_predictions/group_evaluation_plots/prediction_evaluation_chicken.png`
-- `OUTPUT/food/mate20x_model_predictions/group_evaluation_plots/prediction_evaluation_egg.png`
-
-## 使用方式
+在仓库根目录运行以下命令。可传 `--train-csv` 和 `--test-csv` 指定输入。
 
 ```bash
-./OUTPUT/run_dataset_concentration_training.sh
-./OUTPUT/predict_dataset_concentration_training.sh
+python OUTPUT/run_best_models_and_recovery.py
 ```
+
+脚本向当前检出目录写入产物。复核旧结果时，应在独立 Git 工作树中运行，并以原工作树中的结果为对照。
+
+| 路径 | 内容 |
+|---|---|
+| `concentration_regression/rgb_fit_output/best_{train,test,loo}/` | Ridge 模型 `concentration_model_v1.pkl` |
+| `concentration_EXP/exp_fit_output/best_{train,test,loo}/` | EXP 参数 `exp_fit_params.csv` |
+| `concentration_GS/amortized_output/best_{train,test,loo}/` | GS 模型 `amortized_posterior_model.pt` |
+| `OUTPUT/{train,test,LOO}/predict/` | Ridge 预测 `rgb_predictions.csv` 和指标 |
+| `OUTPUT/{train,test,LOO}/predict_exp/` | EXP 预测 `exp_predictions.csv` 和指标 |
+| `OUTPUT/{train,test,LOO}/predict_gs/` | GS 后验中位数预测 `gs_posterior_summary.csv` 和指标 |
+| `OUTPUT/{train,test,LOO}/results/` | 样本回收率、浓度分组汇总、热图数据和图像 |
+
+回收率按 `预测浓度 / 加标浓度 × 100%` 计算。加标浓度为 0 时留空。RSD 按 `组内样本标准差 / |组内均值| × 100%` 计算，需要至少两条有效记录和非零均值。`model_recovery_summary.csv` 包含样本数和对应的汇总值。
+
+EXP 导出按当前模式的 `selected_channel` 写入 `selected_for_mode`。当前 `train` 和 `test` 的标记是 `ln_G_sig`，`LOO` 是 `ln_B_sig`。`application/models/current_work/` 是独立的桌面发布目录。发布时应核对拟合通道、模型特征和同一批样本的预测。
+
+## GS 留一法重建对照
+
+以仓库原始 `OUTPUT/LOO/predict_gs/gs_posterior_summary.csv` 和 `55e9181` 的独立重建结果为对照。所用配置为 `ln_R_sig`、`ln_G_sig`、`ln_B_sig`，`hidden_dim=16`、`epochs=80`、`patience=20`、`seed=42`，其余参数来自 GS 的 LOO 排名首条记录。GS 训练代码和该排名记录在 `c987c13` 至 `55e9181` 之间一致。
+
+在 Windows 11、Python 3.13.14、PyTorch 2.10.0+cpu、NumPy 2.2.6 下，将 `c987c13` 的训练 CSV 和特征实现与修复后的输入逐条对照。19 条样本的标签、排序及入模特征完全一致。分别按两版输入运行 GS 留一法，19 条后验中位数的最大绝对差为 **0 µM**。重复执行以及分别使用 1、2、4、8 个 PyTorch CPU 线程，结果也一致。
+
+| 对照项 | 仓库原始结果 | 当前 Windows 复算 |
+|---|---:|---:|
+| `1.dng` 预测浓度 | 0.765649 µM | 0.607967 µM |
+| `1.dng` 所在单样本组回收率 | 76.5649% | 60.7967% |
+| `240.dng` 预测浓度 | 238.673 µM | 236.205311 µM |
+| GS LOO RMSE | 9.54959 µM | 9.7668 µM |
+| GS LOO R² | 0.983093 | 0.982315 |
+
+`240.dng` 的差值约 **2.468 µM**，是旧记录与本次复算的最大预测差。`1.dng` 的预测差约 **0.158 µM**，除以 **1 µM** 的加标值后，对应约 **15.77 个百分点**的回收率差。原始产物缺少足以复现的运行环境记录，具体差异来源仍待确认。

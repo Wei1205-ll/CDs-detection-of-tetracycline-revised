@@ -12,15 +12,16 @@ DNG 图像 -> ROI/BG 统计 -> ln 物理特征 -> 输入向量/超参数优化 -
 
 ```text
 application/                 桌面应用和当前最佳模型打包结果
-article/                     当前工作区中用于整理文章材料的 CSV 和图片副本
 concentration_EXP/           响应函数拟合和反演模型
 concentration_GS/            PyTorch 摊销后验浓度模型
 concentration_regression/    物理特征 + Ridge 回归模型
-dataset/                     DNG 数据、ROI 缓存和 ROI 统计表
+dataset/                     ROI 缓存、训练和测试统计表
 fit_data/                    光谱 CSV 峰拟合与积分拟合分析
 optimization/                ln 输入向量和超参数寻优
 OUTPUT/                      最终训练/测试/LOO 预测、回收率、RSD 输出
 pic_RGB/                     DNG/RAW 读取、ROI/BG 选择和统计输出
+concentration_features.py    离线模型和桌面应用共用的特征计算
+sample_metadata.py           样本文件名与浓度解析
 requirements.txt             根工作区依赖
 ```
 
@@ -52,7 +53,7 @@ dataset/train/roi_results/roi_detailed_statistics.csv
 dataset/test/roi_results/roi_detailed_statistics.csv
 ```
 
-文件名通常按 `食品_批次_浓度` 或类似结构解析，例如 `chicken-1-30.dng`、`egg-3-9.dng`。测试集中曾将误写的 `egg-3-8` 修正为 `egg-3-9`，相关 CSV/JSON 已同步。
+训练集可使用 `0.dng` 这样的纯浓度文件名，食品测试集使用 `食品-批次-浓度.dng`，例如 `chicken-1-30.dng` 和 `egg-3-9.dng`。ROI 导出写入 `concentration`，主线寻优优先读取该列，空值由文件名补齐。重新提取 ROI 需要相应的原始 DNG。
 
 ROI 输出的核心文件：
 
@@ -90,7 +91,7 @@ python optimization/LOO/gs/run_ln_hyperopt.py
 python OUTPUT/run_best_models_and_recovery.py
 ```
 
-该脚本会把最佳模型同步到：
+脚本读取各模型寻优排名的首条配置，将重建的模型产物写入以下目录：
 
 ```text
 concentration_regression/rgb_fit_output/best_train|best_test|best_loo/
@@ -98,13 +99,7 @@ concentration_EXP/exp_fit_output/best_train|best_test|best_loo/
 concentration_GS/amortized_output/best_train|best_test|best_loo/
 ```
 
-最佳输入向量和超参数索引保存在：
-
-```text
-concentration_regression/rgb_fit_output/best_optimized_combinations.csv
-concentration_EXP/exp_fit_output/best_optimized_combinations.csv
-concentration_GS/amortized_output/best_optimized_combinations.csv
-```
+寻优配置保存在 `optimization/{test,LOO}/<模型>/OUTPUT/all_trials_ranked.csv`。产物路径、评估口径和桌面模型发布步骤见 [OUTPUT 算法说明](OUTPUT/algorithm.md)。
 
 ## 最终输出
 

@@ -73,7 +73,7 @@ python pic_RGB/roi_processor.py
 
 主流程读取 `DATA_DIR` 下的 `.dng` 文件。元数据可来自：
 
-- 文件名：支持 `食品-批次-浓度.dng`、`浓度_曝光时间.dng` 等形式。
+- 文件名支持 `浓度.dng`、`食品-批次-浓度.dng` 和 `浓度_曝光时间.dng`。旧的点分隔曝光格式由 `sample_metadata.py` 识别。
 - 同目录 `metadata.txt`: 支持 `key=value`，可提供 `exposure_time`, `iso`, `R_gain`, `G_gain`, `B_gain`, `gamma/gama`, `saturability` 等。
 - DNG 元数据：尝试读取 shutter、ISO、黑电平和白电平。
 
@@ -114,7 +114,7 @@ B  = raw[1::2, 1::2] - black_level[3]
 
 输出目录为 `OUTPUT_DIR`。主流程生成：
 
-- `roi_results.json`: 每张图的 ROI/BG 几何、通道均值、背景扣除值、显示值、元数据和源文件路径。
+- `roi_results.json`: 每张图的 ROI/BG 几何、通道均值、背景扣除信号、派生特征和样本元数据。
 - `roi_selection_cache.json`: ROI/BG 选择缓存。
 - `roi_detailed_statistics.csv`: 后续浓度模型的主要输入表。
 - `<stem>_roi.png`: ROI/BG 可视化图。
@@ -124,6 +124,7 @@ B  = raw[1::2, 1::2] - black_level[3]
 ```text
 filename, concentration, exposure_time, iso
 center_x, center_y, width, height, angle_deg
+measurement_center_x, measurement_center_y, measurement_width, measurement_height, measurement_angle_deg
 bg_inner_center_x, bg_inner_center_y
 bg_outer_center_x, bg_outer_center_y
 bg_inner_x, bg_inner_y, bg_outer_x, bg_outer_y, bg_angle_deg
@@ -134,7 +135,7 @@ ln_R_sig, ln_G_sig, ln_B_sig
 Ratio_RG, Delta_RG, Delta_GB
 ```
 
-下游 `concentration_regression.physics_features` 会在此基础上继续构造 `ln_RGB_sum`、`ln_RG_sum`、`ln_RB_sum`、`ln_GB_sum` 和 ln 比值项。
+下游公共模块 `concentration_features.py` 会从 ROI/BG 均值继续构造 `ln_RGB_sum`、`ln_RG_sum`、`ln_RB_sum`、`ln_GB_sum` 和 ln 比值项。
 
 ## 可视化和内存
 
@@ -142,4 +143,4 @@ Ratio_RG, Delta_RG, Delta_GB
 
 ## 方法细节
 
-更详细的实现说明见 `pic_RGB/algorithm.md`。历史方法说明可参考 `pic_RGB/METHODOLOGY.md`。
+更详细的实现说明见 [ROI 算法说明](algorithm.md)。

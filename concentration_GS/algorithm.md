@@ -10,8 +10,8 @@ q(log(C + eps) | x) = Normal(mu_phi(x), sigma_phi(x)^2)
 
 ## 代码文件
 
-- `config.py`: 定义默认路径、输出文件名和训练超参数。默认输入为 `dataset/food/roi_detailed_statistics.csv`，输出目录为 `concentration_GS/amortized_output/`。
-- `physics_features.py`: 构造物理特征，解析浓度和曝光时间，检查背景列。
+- `config.py`: 定义默认路径、输出文件名和训练超参数。默认训练输入为 `dataset/train/roi_results/roi_detailed_statistics.csv`，输出目录为 `concentration_GS/amortized_output/`。
+- `physics_features.py`: 接入 `concentration_features.py` 的公共特征与元数据接口，保留已有特征列顺序。
 - `train.py`: 训练入口。训练摊销后验模型，输出训练集和 Leave-One-Out 后验摘要、离散概率表和评估图。
 - `predict.py`: 预测入口。加载 `.pt` 模型 bundle，对新的 ROI CSV 输出后验摘要、离散概率和预测图。
 - `visualize_results.py`: 读取训练输出，生成散点图、残差图、不确定性图和后验分布图。
@@ -50,9 +50,9 @@ exposure_time, ln_exposure
 
 如果 `use_bg=false`，对应的 `ln_*_sig` 会变为原始 ROI 光强的 `ln_R/ln_G/ln_B`。
 
-`feature_set` 控制实际输入列：
+默认特征清单为 `ln_R_sig`、`ln_G_sig`、`ln_B_sig`、`ln_RG_sum`、`ln_RB_sum`、`ln_GB_sum`。清空 `--feature-list` 后，由 `feature_set` 控制输入列：
 
-- `compact`: 默认 6 维，使用 `ln_R_sig, ln_G_sig, ln_B_sig, Ratio_RG, Delta_RG, Delta_GB`。
+- `compact`: 6 维，使用 `ln_R_sig, ln_G_sig, ln_B_sig, Ratio_RG, Delta_RG, Delta_GB`。
 - `compact_exposure`: 使用 12 维基础特征中的曝光相关列和 `Ratio_BG/Var_G`，但不含 `Delta_GB`。
 - `full`: 使用 `build_feature_frame()` 生成的全部列，包括可用的 ROI 分布特征。
 
@@ -80,17 +80,18 @@ input_dim -> Linear(hidden_dim) -> SiLU -> Dropout
 - `dropout=0.05`
 - `learning_rate=1e-2`
 - `weight_decay=1e-3`
-- `epochs=2500`
-- `patience=250`
+- `epochs=800`
+- `patience=100`
 - `min_std=0.08`
 - `std_reg_lambda=0.01`
 - `max_std_log=2.0`
-- `weight_eps=25.0`
+- `weight_eps=50.0`、`weight_beta=1.0`
+- `grad_clip_norm=5.0`、`seed=42`
 
 训练流程：
 
 1. 读取 ROI CSV 并解析 `conc_true`。
-2. 选择 `use_bg`、`g_mode` 和 `feature_set`，构造特征矩阵 `X`。
+2. 按 `use_bg`、`g_mode` 和特征清单构造特征矩阵 `X`。
 3. 标准化特征：
 
    ```text
@@ -108,7 +109,7 @@ input_dim -> Linear(hidden_dim) -> SiLU -> Dropout
 
    ```text
    loss = weighted_NLL + std_reg_lambda * mean(std^2)
-   weight = 1 / (C + weight_eps)
+   weight = 1 / (weight_beta * C + weight_eps)
    ```
 
 6. 使用 early stopping 保存训练损失最低的参数。
@@ -144,7 +145,7 @@ concentration_GS/amortized_output/
 
 ```bash
 python concentration_GS/train.py
-python concentration_GS/train.py --feature-set compact_exposure --use-bg true
-python concentration_GS/predict.py --model concentration_GS/amortized_output/amortized_posterior_model.pt --roi-csv dataset/food/roi_detailed_statistics.csv
+python concentration_GS/train.py --feature-list "ln_R_sig,ln_G_sig,ln_B_sig" --use-bg true
+python concentration_GS/predict.py --model concentration_GS/amortized_output/amortized_posterior_model.pt --roi-csv dataset/test/roi_results/roi_detailed_statistics.csv
 python concentration_GS/visualize_results.py
 ```
