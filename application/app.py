@@ -883,7 +883,7 @@ class MainWindow(QMainWindow):
             result = self.model_store.predict(phone_key, model_key, record)
         except Exception as exc:
             QMessageBox.critical(self, "Prediction failed", str(exc))
-        return    
+            return
         lines = [
             f"Image: {self.image_path.name}",
             f"Phone: {self.model_store.display_name(phone_key)}",
