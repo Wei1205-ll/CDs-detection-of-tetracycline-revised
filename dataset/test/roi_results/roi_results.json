@@ -1,7 +1,7 @@
 [
   {
     "filename": "ch-1-0.dng",
-    "concentration": "",
+    "concentration": "0.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1780.068708",
@@ -43,7 +43,7 @@
   },
   {
     "filename": "ch-1-110.dng",
-    "concentration": "",
+    "concentration": "110.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1923.100822",
@@ -85,7 +85,7 @@
   },
   {
     "filename": "ch-1-150.dng",
-    "concentration": "",
+    "concentration": "150.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1916.000000",
@@ -127,7 +127,7 @@
   },
   {
     "filename": "ch-1-18.dng",
-    "concentration": "",
+    "concentration": "18.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1869.974608",
@@ -169,7 +169,7 @@
   },
   {
     "filename": "ch-1-240.dng",
-    "concentration": "",
+    "concentration": "240.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1950.000000",
@@ -211,7 +211,7 @@
   },
   {
     "filename": "ch-1-3.dng",
-    "concentration": "",
+    "concentration": "3.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1842.389843",
@@ -253,7 +253,7 @@
   },
   {
     "filename": "ch-1-30.dng",
-    "concentration": "",
+    "concentration": "30.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1912.000000",
@@ -295,7 +295,7 @@
   },
   {
     "filename": "ch-1-50.dng",
-    "concentration": "",
+    "concentration": "50.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1971.118745",
@@ -337,7 +337,7 @@
   },
   {
     "filename": "ch-1-6.dng",
-    "concentration": "",
+    "concentration": "6.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1953.750560",
@@ -379,7 +379,7 @@
   },
   {
     "filename": "ch-1-9.dng",
-    "concentration": "",
+    "concentration": "9.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1884.383562",
@@ -421,7 +421,7 @@
   },
   {
     "filename": "ch-1-90.dng",
-    "concentration": "",
+    "concentration": "90.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1867.931292",
@@ -463,7 +463,7 @@
   },
   {
     "filename": "ch-2-0.dng",
-    "concentration": "",
+    "concentration": "0.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1795.393577",
@@ -505,7 +505,7 @@
   },
   {
     "filename": "ch-2-110.dng",
-    "concentration": "",
+    "concentration": "110.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1944.000000",
@@ -547,7 +547,7 @@
   },
   {
     "filename": "ch-2-150.dng",
-    "concentration": "",
+    "concentration": "150.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2000.000000",
@@ -589,7 +589,7 @@
   },
   {
     "filename": "ch-2-18.dng",
-    "concentration": "",
+    "concentration": "18.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1906.000000",
@@ -631,7 +631,7 @@
   },
   {
     "filename": "ch-2-240.dng",
-    "concentration": "",
+    "concentration": "240.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1865.000000",
@@ -673,7 +673,7 @@
   },
   {
     "filename": "ch-2-3.dng",
-    "concentration": "",
+    "concentration": "3.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2073.000000",
@@ -715,7 +715,7 @@
   },
   {
     "filename": "ch-2-30.dng",
-    "concentration": "",
+    "concentration": "30.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1819.000000",
@@ -757,7 +757,7 @@
   },
   {
     "filename": "ch-2-50.dng",
-    "concentration": "",
+    "concentration": "50.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2003.000000",
@@ -799,7 +799,7 @@
   },
   {
     "filename": "ch-2-6.dng",
-    "concentration": "",
+    "concentration": "6.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1936.000000",
@@ -841,7 +841,7 @@
   },
   {
     "filename": "ch-2-9.dng",
-    "concentration": "",
+    "concentration": "9.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2006.000000",
@@ -883,7 +883,7 @@
   },
   {
     "filename": "ch-2-90.dng",
-    "concentration": "",
+    "concentration": "90.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1820.000000",
@@ -925,7 +925,7 @@
   },
   {
     "filename": "chicken-3-0.dng",
-    "concentration": "",
+    "concentration": "0.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2097.000000",
@@ -967,7 +967,7 @@
   },
   {
     "filename": "chicken-3-110.dng",
-    "concentration": "",
+    "concentration": "110.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1966.000000",
@@ -1009,7 +1009,7 @@
   },
   {
     "filename": "chicken-3-150.dng",
-    "concentration": "",
+    "concentration": "150.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2152.000000",
@@ -1051,7 +1051,7 @@
   },
   {
     "filename": "chicken-3-18.dng",
-    "concentration": "",
+    "concentration": "18.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2296.000000",
@@ -1093,7 +1093,7 @@
   },
   {
     "filename": "chicken-3-240.dng",
-    "concentration": "",
+    "concentration": "240.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2258.000000",
@@ -1135,7 +1135,7 @@
   },
   {
     "filename": "chicken-3-3.dng",
-    "concentration": "",
+    "concentration": "3.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2214.000000",
@@ -1177,7 +1177,7 @@
   },
   {
     "filename": "chicken-3-30.dng",
-    "concentration": "",
+    "concentration": "30.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2258.000000",
@@ -1219,7 +1219,7 @@
   },
   {
     "filename": "chicken-3-50.dng",
-    "concentration": "",
+    "concentration": "50.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2093.717700",
@@ -1261,7 +1261,7 @@
   },
   {
     "filename": "chicken-3-6.dng",
-    "concentration": "",
+    "concentration": "6.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2168.000000",
@@ -1303,7 +1303,7 @@
   },
   {
     "filename": "chicken-3-9.dng",
-    "concentration": "",
+    "concentration": "9.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2426.778193",
@@ -1345,7 +1345,7 @@
   },
   {
     "filename": "chicken-3-90.dng",
-    "concentration": "",
+    "concentration": "90.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2094.739358",
@@ -1387,7 +1387,7 @@
   },
   {
     "filename": "e-1-0.dng",
-    "concentration": "",
+    "concentration": "0.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1929.230769",
@@ -1429,7 +1429,7 @@
   },
   {
     "filename": "e-1-110.dng",
-    "concentration": "",
+    "concentration": "110.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1740.224048",
@@ -1471,7 +1471,7 @@
   },
   {
     "filename": "e-1-150.dng",
-    "concentration": "",
+    "concentration": "150.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1756.570575",
@@ -1513,7 +1513,7 @@
   },
   {
     "filename": "e-1-18.dng",
-    "concentration": "",
+    "concentration": "18.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1885.299477",
@@ -1555,7 +1555,7 @@
   },
   {
     "filename": "e-1-240.dng",
-    "concentration": "",
+    "concentration": "240.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1781.090366",
@@ -1597,7 +1597,7 @@
   },
   {
     "filename": "e-1-3.dng",
-    "concentration": "",
+    "concentration": "3.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1858.736370",
@@ -1639,7 +1639,7 @@
   },
   {
     "filename": "e-1-30.dng",
-    "concentration": "",
+    "concentration": "30.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1853.628081",
@@ -1681,7 +1681,7 @@
   },
   {
     "filename": "e-1-50.dng",
-    "concentration": "",
+    "concentration": "50.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1703.444361",
@@ -1723,7 +1723,7 @@
   },
   {
     "filename": "e-1-6.dng",
-    "concentration": "",
+    "concentration": "6.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1953.750560",
@@ -1765,7 +1765,7 @@
   },
   {
     "filename": "e-1-9.dng",
-    "concentration": "",
+    "concentration": "9.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1796.415235",
@@ -1807,7 +1807,7 @@
   },
   {
     "filename": "e-1-90.dng",
-    "concentration": "",
+    "concentration": "90.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1853.628081",
@@ -1849,7 +1849,7 @@
   },
   {
     "filename": "e-2-0.dng",
-    "concentration": "",
+    "concentration": "0.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1851.584765",
@@ -1891,7 +1891,7 @@
   },
   {
     "filename": "e-2-110.dng",
-    "concentration": "",
+    "concentration": "110.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1549.174010",
@@ -1933,7 +1933,7 @@
   },
   {
     "filename": "e-2-150.dng",
-    "concentration": "",
+    "concentration": "150.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1633.971621",
@@ -1975,7 +1975,7 @@
   },
   {
     "filename": "e-2-18.dng",
-    "concentration": "",
+    "concentration": "18.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1711.617625",
@@ -2017,7 +2017,7 @@
   },
   {
     "filename": "e-2-240.dng",
-    "concentration": "",
+    "concentration": "240.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1695.271098",
@@ -2059,7 +2059,7 @@
   },
   {
     "filename": "e-2-3.dng",
-    "concentration": "",
+    "concentration": "3.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1864.866318",
@@ -2101,7 +2101,7 @@
   },
   {
     "filename": "e-2-30.dng",
-    "concentration": "",
+    "concentration": "30.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1836.259895",
@@ -2143,7 +2143,7 @@
   },
   {
     "filename": "e-2-50.dng",
-    "concentration": "",
+    "concentration": "50.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1942.512323",
@@ -2185,7 +2185,7 @@
   },
   {
     "filename": "e-2-6.dng",
-    "concentration": "",
+    "concentration": "6.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1884.277819",
@@ -2227,7 +2227,7 @@
   },
   {
     "filename": "e-2-9.dng",
-    "concentration": "",
+    "concentration": "9.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2038.548170",
@@ -2269,7 +2269,7 @@
   },
   {
     "filename": "e-2-90.dng",
-    "concentration": "",
+    "concentration": "90.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1920.035848",
@@ -2311,7 +2311,7 @@
   },
   {
     "filename": "egg-3-0.dng",
-    "concentration": "",
+    "concentration": "0.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2084.522778",
@@ -2353,7 +2353,7 @@
   },
   {
     "filename": "egg-3-110.dng",
-    "concentration": "",
+    "concentration": "110.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2117.215833",
@@ -2395,7 +2395,7 @@
   },
   {
     "filename": "egg-3-150.dng",
-    "concentration": "",
+    "concentration": "150.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2133.562360",
@@ -2437,7 +2437,7 @@
   },
   {
     "filename": "egg-3-18.dng",
-    "concentration": "",
+    "concentration": "18.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2296.005975",
@@ -2479,7 +2479,7 @@
   },
   {
     "filename": "egg-3-240.dng",
-    "concentration": "",
+    "concentration": "240.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2049.786408",
@@ -2521,7 +2521,7 @@
   },
   {
     "filename": "egg-3-3.dng",
-    "concentration": "",
+    "concentration": "3.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2219.381628",
@@ -2563,7 +2563,7 @@
   },
   {
     "filename": "egg-3-30.dng",
-    "concentration": "",
+    "concentration": "30.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1996.660194",
@@ -2605,7 +2605,7 @@
   },
   {
     "filename": "egg-3-50.dng",
-    "concentration": "",
+    "concentration": "50.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2189.753547",
@@ -2647,7 +2647,7 @@
   },
   {
     "filename": "egg-3-6.dng",
-    "concentration": "",
+    "concentration": "6.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2253.096341",
@@ -2689,7 +2689,7 @@
   },
   {
     "filename": "egg-3-9.dng",
-    "concentration": "",
+    "concentration": "9.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2256.000000",
@@ -2731,7 +2731,7 @@
   },
   {
     "filename": "egg-3-90.dng",
-    "concentration": "",
+    "concentration": "90.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2167.000000",

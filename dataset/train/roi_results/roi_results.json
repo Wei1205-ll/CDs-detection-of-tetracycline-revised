@@ -1,7 +1,7 @@
 [
   {
     "filename": "0.dng",
-    "concentration": "",
+    "concentration": "0.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1983.000000",
@@ -43,7 +43,7 @@
   },
   {
     "filename": "1.dng",
-    "concentration": "",
+    "concentration": "1.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1971.141553",
@@ -85,7 +85,7 @@
   },
   {
     "filename": "10.dng",
-    "concentration": "",
+    "concentration": "10.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1842.045662",
@@ -127,7 +127,7 @@
   },
   {
     "filename": "100.dng",
-    "concentration": "",
+    "concentration": "100.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1864.255708",
@@ -169,7 +169,7 @@
   },
   {
     "filename": "120.dng",
-    "concentration": "",
+    "concentration": "120.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1844.821918",
@@ -211,7 +211,7 @@
   },
   {
     "filename": "140.dng",
-    "concentration": "",
+    "concentration": "140.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1994.739726",
@@ -253,7 +253,7 @@
   },
   {
     "filename": "16.dng",
-    "concentration": "",
+    "concentration": "16.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1890.630137",
@@ -295,7 +295,7 @@
   },
   {
     "filename": "170.dng",
-    "concentration": "",
+    "concentration": "170.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1936.438356",
@@ -337,7 +337,7 @@
   },
   {
     "filename": "2.dng",
-    "concentration": "",
+    "concentration": "2.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1835.105023",
@@ -379,7 +379,7 @@
   },
   {
     "filename": "20.dng",
-    "concentration": "",
+    "concentration": "20.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1922.557078",
@@ -421,7 +421,7 @@
   },
   {
     "filename": "200.dng",
-    "concentration": "",
+    "concentration": "200.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1915.616438",
@@ -463,7 +463,7 @@
   },
   {
     "filename": "240.dng",
-    "concentration": "",
+    "concentration": "240.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1855.926941",
@@ -505,7 +505,7 @@
   },
   {
     "filename": "3.dng",
-    "concentration": "",
+    "concentration": "3.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1883.689498",
@@ -547,7 +547,7 @@
   },
   {
     "filename": "30.dng",
-    "concentration": "",
+    "concentration": "30.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1954.484018",
@@ -589,7 +589,7 @@
   },
   {
     "filename": "40.dng",
-    "concentration": "",
+    "concentration": "40.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1917.004566",
@@ -631,7 +631,7 @@
   },
   {
     "filename": "5.dng",
-    "concentration": "",
+    "concentration": "5.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1865.643836",
@@ -673,7 +673,7 @@
   },
   {
     "filename": "50.dng",
-    "concentration": "",
+    "concentration": "50.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1762.922374",
@@ -715,7 +715,7 @@
   },
   {
     "filename": "8.dng",
-    "concentration": "",
+    "concentration": "8.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "2000.292237",
@@ -757,7 +757,7 @@
   },
   {
     "filename": "80.dng",
-    "concentration": "",
+    "concentration": "80.0",
     "exposure_time": "",
     "iso": "",
     "center_x": "1941.990868",

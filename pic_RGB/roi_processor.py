@@ -4,6 +4,7 @@ import csv
 import gc
 import json
 import os
+import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -17,6 +18,12 @@ import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
 import rawpy
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from sample_metadata import parse_filename_metadata
 
 from roi_config import (
     DATA_DIR,
@@ -185,32 +192,8 @@ class ROIProcessor:
 
     @staticmethod
     def _parse_filename_metadata(filepath: Path) -> Dict[str, Any]:
-        stem = filepath.stem
-        candidates: List[Tuple[str, str]] = []
-        if "_" in stem:
-            candidates.append(stem.rsplit("_", maxsplit=1))
-        if "." in stem:
-            candidates.append(stem.rsplit(".", maxsplit=1))
+        return parse_filename_metadata(filepath)
 
-        for concentration_text, exposure_text in candidates:
-            if not concentration_text or not exposure_text:
-                continue
-
-            metadata: Dict[str, Any] = {}
-            try:
-                metadata["concentration"] = float(concentration_text)
-            except ValueError:
-                continue
-            try:
-                exposure_value = float(exposure_text)
-            except ValueError:
-                continue
-            if "_" not in stem and exposure_value < 100:
-                continue
-            metadata["exposure_time"] = exposure_value
-            return metadata
-
-        return {}
 
     @staticmethod
     def _lookup_metadata_value(metadata: Dict[str, Any], *keys: str) -> Any:
@@ -379,7 +362,7 @@ class ROIProcessor:
                 "white_level": None,
             }
 
-            # 优先支持新命名规则：浓度_曝光时长.dng；兼容旧规则：浓度.曝光时长.dng
+            # 从样本文件名读取浓度和可选的曝光时间。
             filename_meta = self._parse_filename_metadata(filepath)
             if "concentration" in filename_meta:
                 metadata["concentration"] = filename_meta["concentration"]

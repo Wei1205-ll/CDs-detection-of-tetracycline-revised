@@ -26,12 +26,12 @@ if str(REG_DIR) not in sys.path:
     sys.path.insert(0, str(REG_DIR))
 
 from physics_features import build_feature_frame  # noqa: E402
+from sample_metadata import RAW_NAME_RE, parse_filename_metadata  # noqa: E402
 
 
 CSV_FLOAT_FORMAT = "%.6g"
 CLIP_MIN = 0.1
 TARGET_EPS = 1e-6
-RAW_NAME_RE = re.compile(r"^(?P<sample>.+)-(?P<batch>\d+)-(?P<concentration>[-+]?\d+(?:\.\d+)?)$")
 NUMBER_RE = re.compile(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?")
 
 ALLOWED_LN_FEATURES: tuple[str, ...] = (
@@ -122,10 +122,10 @@ def load_gs_train_module() -> Any:
 
 
 def concentration_from_filename(filename: object) -> float:
+    concentration = parse_filename_metadata(str(filename)).get("concentration")
+    if concentration is not None:
+        return concentration
     stem = Path(str(filename)).stem
-    raw_match = RAW_NAME_RE.fullmatch(stem)
-    if raw_match:
-        return float(raw_match.group("concentration"))
     matches = NUMBER_RE.findall(stem)
     return float(matches[-1]) if matches else math.nan
 
