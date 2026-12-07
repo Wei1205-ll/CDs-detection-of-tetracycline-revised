@@ -994,8 +994,9 @@ class ROIProcessor:
             writer.writeheader()
             writer.writerows(records)
 
-        print(f"输入向量参数已保存: {csv_path}")
-        print("  输出列只包含 ROI/BG 选择记录、ROI/BG 均值和当前 6 维输入向量。")
+        print(f"ROI/BG 统计与派生特征已保存: {csv_path}")
+        print("  输出包含样本元数据、ROI/BG 选区与通道均值、背景校正信号。")
+        print("  六个派生特征: ln_R_sig, ln_G_sig, ln_B_sig, Ratio_RG, Delta_RG, Delta_GB。")
 
     @staticmethod
     def _format_optional(value: Optional[float | int]) -> str:
@@ -1064,13 +1065,10 @@ def main():
     )
 
     if results:
-        feature_matrix = np.array([r.get_feature_vector() for r in results])
-        print("\n=== 统计摘要 ===")
-        print(f"特征向量维度: {feature_matrix.shape}")
-        print(f"R 范围: [{feature_matrix[:,0].min():.1f}, {feature_matrix[:,0].max():.1f}]")
-        print(f"G1 范围: [{feature_matrix[:,1].min():.1f}, {feature_matrix[:,1].max():.1f}]")
-        print(f"G2 范围: [{feature_matrix[:,2].min():.1f}, {feature_matrix[:,2].max():.1f}]")
-        print(f"B 范围: [{feature_matrix[:,3].min():.1f}, {feature_matrix[:,3].max():.1f}]")
+        corrected_means = np.array([r.get_feature_vector() for r in results])
+        print("\n=== 四通道背景校正均值统计 ===")
+        for name, values in zip(RAW_CHANNELS, corrected_means.T):
+            print(f"{name} 范围: [{values.min():.1f}, {values.max():.1f}]")
 
 
 if __name__ == "__main__":

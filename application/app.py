@@ -39,9 +39,15 @@ from PySide6.QtWidgets import (
 )
 
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from concentration_features import build_feature_dict  # noqa: E402
+
+
 RAW_CHANNELS = ("R", "G1", "G2", "B")
 EPS = 1e-6
-CLIP_MIN = 0.1
 DEFAULT_EXPOSURE_TIME = 1.0
 
 
@@ -226,78 +232,6 @@ def build_roi_record(
     record.update(channel_stats(raw_channels, bg_mask, "bg", trim_fraction=trim_fraction))
 
     return record
-
-
-def corrected_signal(roi: float, bg: float, mode: str) -> float:
-    if mode == "divide":
-        return max(roi / (bg + EPS), CLIP_MIN)
-    if mode == "relative":
-        return max((roi - bg) / (bg + EPS), CLIP_MIN)
-    return max(roi - bg, CLIP_MIN)
-
-
-def build_feature_dict(record: Dict[str, Any], *, g_mode: str, use_bg: bool, bg_correction: str) -> Dict[str, float]:
-    exposure = max(float(record.get("exposure_time") or DEFAULT_EXPOSURE_TIME), EPS)
-    if use_bg:
-        r = corrected_signal(float(record["roi_R_mean"]), float(record["bg_R_mean"]), bg_correction)
-        g1 = corrected_signal(float(record["roi_G1_mean"]), float(record["bg_G1_mean"]), bg_correction)
-        g2 = corrected_signal(float(record["roi_G2_mean"]), float(record["bg_G2_mean"]), bg_correction)
-        b = corrected_signal(float(record["roi_B_mean"]), float(record["bg_B_mean"]), bg_correction)
-        prefix = "_sig"
-    else:
-        r = max(float(record["roi_R_mean"]), CLIP_MIN)
-        g1 = max(float(record["roi_G1_mean"]), CLIP_MIN)
-        g2 = max(float(record["roi_G2_mean"]), CLIP_MIN)
-        b = max(float(record["roi_B_mean"]), CLIP_MIN)
-        prefix = ""
-
-    g = (g1 + g2) / 2.0 if g_mode == "avg" else g1
-    var_g = (
-        (float(record.get("roi_G1_var", 0.0)) + float(record.get("roi_G2_var", 0.0))) / 2.0
-        if g_mode == "avg"
-        else float(record.get("roi_G1_var", 0.0))
-    )
-    rgb_sum = max(r + g + b, EPS)
-    rg_sum = max(r + g, EPS)
-    rb_sum = max(r + b, EPS)
-    gb_sum = max(g + b, EPS)
-    ln_r = math.log(r + EPS)
-    ln_g = math.log(g + EPS)
-    ln_b = math.log(b + EPS)
-    ln_rgb_sum = math.log(rgb_sum + EPS)
-    ln_rg_sum = math.log(rg_sum + EPS)
-    ln_rb_sum = math.log(rb_sum + EPS)
-    ln_gb_sum = math.log(gb_sum + EPS)
-
-    features = {
-        f"ln_R{prefix}": ln_r,
-        f"ln_G{prefix}": ln_g,
-        f"ln_B{prefix}": ln_b,
-        f"ln_R{prefix}_per_exp": math.log(r / exposure + EPS),
-        f"ln_G{prefix}_per_exp": math.log(g / exposure + EPS),
-        f"ln_B{prefix}_per_exp": math.log(b / exposure + EPS),
-        "ln_RGB_sum": ln_rgb_sum,
-        "ln_RG_sum": ln_rg_sum,
-        "ln_RB_sum": ln_rb_sum,
-        "ln_GB_sum": ln_gb_sum,
-        "ln_R_over_G": ln_r - ln_g,
-        "ln_B_over_G": ln_b - ln_g,
-        "ln_RG_over_GB": ln_rg_sum - ln_gb_sum,
-        "ln_RB_over_GB": ln_rb_sum - ln_gb_sum,
-        "Ratio_RG": r / (g + EPS),
-        "Delta_RG": (g - r) / (g + r + EPS),
-        "Ratio_BG": b / (g + EPS),
-        "Delta_GB": (b - g) / (b + g + EPS),
-        "Var_G": var_g,
-        "exposure_time": exposure,
-        "ln_exposure": math.log(exposure + EPS),
-        "R_sig": r,
-        "G1_sig": g1,
-        "G2_sig": g2,
-        "G_sig": g,
-        "B_sig": b,
-    }
-    return features
 
 
 def inverse_exp_model(value: float, a: float, b: float, c0: float) -> float:

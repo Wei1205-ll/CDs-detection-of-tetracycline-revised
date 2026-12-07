@@ -13,7 +13,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import math
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -24,6 +23,7 @@ import pandas as pd
 
 from config import ExpConfig
 from physics_features import extract_concentration_from_name, resolve_exposure_time_series
+from concentration_features import build_feature_frame
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -36,7 +36,6 @@ AGGREGATE_CHANNELS = {"light_median", "light_mean", "feature_median", "feature_m
 BEST_CHANNEL_ALIASES = {"light_best", "feature_best"}
 AUTO_CHANNELS = AGGREGATE_CHANNELS | BEST_CHANNEL_ALIASES
 FIT_MODEL_NAMES = ("exponential_c0", "exponential_offset", "linear", "quadratic")
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 def format_plot_number(value: float, _pos: object = None) -> str:
@@ -361,16 +360,6 @@ def resolve_feature_list(feature_list_arg: Optional[str]) -> Optional[Tuple[str,
     return tuple(features)
 
 
-def _load_regression_feature_builder() -> Any:
-    module_path = PROJECT_ROOT / "concentration_regression" / "physics_features.py"
-    spec = importlib.util.spec_from_file_location("concentration_regression_physics_features", module_path)
-    if spec is None or spec.loader is None:
-        raise ImportError(f"Cannot load feature builder from {module_path}")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.build_feature_frame
-
-
 def build_response_feature_table(
     df: pd.DataFrame,
     feature_names: Optional[Tuple[str, ...] | List[str]] = None,
@@ -379,8 +368,7 @@ def build_response_feature_table(
     Build the response values fitted by concentration_EXP.
 
     Without ``feature_names`` this preserves the original RGB signal channels.
-    With custom names it reuses concentration_regression's feature builder so
-    EXP and Ridge consume the same input-vector terms.
+    Custom names are resolved through the shared concentration feature builder.
     """
     corr = build_corrected_channels(df)
     if feature_names is None:
@@ -389,7 +377,6 @@ def build_response_feature_table(
     requested = tuple(str(name) for name in feature_names)
     missing_from_corr = [name for name in requested if name not in corr.columns]
     if missing_from_corr:
-        build_feature_frame = _load_regression_feature_builder()
         feature_df = build_feature_frame(
             df,
             g_mode="avg",

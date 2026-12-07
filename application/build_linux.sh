@@ -7,6 +7,7 @@ cd "${SCRIPT_DIR}"
 pyinstaller \
   --noconfirm \
   --windowed \
+  --paths ".." \
   --name ConcentrationPredictor \
   --add-data "models:models" \
   --add-data "model_registry.json:." \
