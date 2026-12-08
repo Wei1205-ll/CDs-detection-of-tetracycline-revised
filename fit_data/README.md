@@ -138,7 +138,7 @@ python fit_data/fit_parameters.py
 python fit_data/plot_fit_results.py
 ```
 
-当前工作区中用于文章整理的光谱或模型结果副本可在 `article/csv/current_work/` 和 `article/fig/current_work/` 中查看。
+各脚本的产物见上文对应的输出列表。单浓度拟合图写入 `fit_data/fit_plots/`，参数趋势图写入 `fit_data/parameter_plots/`。
 
 ## 依赖
 

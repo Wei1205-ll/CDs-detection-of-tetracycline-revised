@@ -31,7 +31,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from optimization.ln_hyperopt import (  # noqa: E402
     DatasetBundle,
     evaluate_exp,
-    evaluate_gs,
+    evaluate_gs_posterior,
     evaluate_ridge,
     fit_exp_bundle,
     fit_ridge_model,
@@ -68,6 +68,26 @@ def prediction_df(source_df: pd.DataFrame, y_true: np.ndarray, y_pred: np.ndarra
     out = source_df[["filename", "sample_group", "conc_true"]].copy()
     out[pred_col] = np.asarray(y_pred, dtype=float)
     out["residual"] = out[pred_col] - np.asarray(y_true, dtype=float)
+    return out
+
+
+def gs_prediction_df(
+    gs_train: Any,
+    source_df: pd.DataFrame,
+    y_true: np.ndarray,
+    mu_log: np.ndarray,
+    std_log: np.ndarray,
+) -> pd.DataFrame:
+    posterior = gs_train.lognormal_summary(
+        mu_log,
+        std_log,
+        confidence=gs_train.TrainConfig().confidence,
+        target_eps=float(gs_train.TARGET_EPS),
+    )
+    out = prediction_df(
+        source_df, y_true, posterior["posterior_median"], pred_col="posterior_median"
+    )
+    out["posterior_mean"] = posterior["posterior_mean"]
     return out
 
 
@@ -420,9 +440,10 @@ def run_mode(mode: str, train_csv: Path, test_csv: Path) -> None:
     exp_pred["hyperparams"] = json.dumps(exp_params, sort_keys=True)
     save_prediction_outputs(mode, "exp", exp_pred, "conc_pred")
 
-    y_true, y_pred, pred_source = evaluate_gs(gs_train, data, gs_features, gs_params, eval_mode)
-    gs_pred = prediction_df(pred_source, y_true, y_pred, pred_col="posterior_median")
-    gs_pred["posterior_mean"] = gs_pred["posterior_median"]
+    y_true, mu_log, std_log, pred_source = evaluate_gs_posterior(
+        gs_train, data, gs_features, gs_params, eval_mode
+    )
+    gs_pred = gs_prediction_df(gs_train, pred_source, y_true, mu_log, std_log)
     gs_pred["vector_id"] = gs_vector_id
     gs_pred["feature_names"] = ";".join(gs_features)
     gs_pred["hyperparams"] = json.dumps(gs_params, sort_keys=True)
@@ -495,10 +516,8 @@ def run_train_outputs(train_csv: Path, test_csv: Path) -> None:
         active_feature_names=gs_features,
         reference_concentrations=np.sort(np.unique(data.y_train)),
     )
-    mu_log, _std_log = gs_train.posterior_from_bundle(gs_bundle, X_gs)
-    gs_pred_values = np.maximum(np.exp(mu_log) - float(gs_train.TARGET_EPS), 0.0)
-    gs_pred = prediction_df(data.train_df, data.y_train, gs_pred_values, pred_col="posterior_median")
-    gs_pred["posterior_mean"] = gs_pred["posterior_median"]
+    mu_log, std_log = gs_train.posterior_from_bundle(gs_bundle, X_gs)
+    gs_pred = gs_prediction_df(gs_train, data.train_df, data.y_train, mu_log, std_log)
     gs_pred["vector_id"] = gs_vector_id
     gs_pred["feature_names"] = ";".join(gs_features)
     gs_pred["hyperparams"] = json.dumps(gs_params, sort_keys=True)

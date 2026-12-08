@@ -419,6 +419,20 @@ def evaluate_gs(
     params: dict[str, Any],
     eval_mode: str,
 ) -> tuple[np.ndarray, np.ndarray, pd.DataFrame]:
+    y_true, mu_log, _, source = evaluate_gs_posterior(
+        gs_train, data, feature_names, params, eval_mode
+    )
+    return y_true, gs_point_prediction(gs_train, mu_log), source
+
+
+def evaluate_gs_posterior(
+    gs_train: Any,
+    data: DatasetBundle,
+    feature_names: tuple[str, ...],
+    params: dict[str, Any],
+    eval_mode: str,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, pd.DataFrame]:
+    """Return the log-space posterior parameters and corresponding evaluation rows."""
     X_train = data.train_features.loc[:, list(feature_names)].to_numpy(dtype=np.float64)
     kwargs = {
         "hidden_dim": int(params["hidden_dim"]),
@@ -438,13 +452,13 @@ def evaluate_gs(
         "use_bg": True,
     }
     if eval_mode == "loo":
-        mu_log, _std_log = gs_train.run_leave_one_out(
+        mu_log, std_log = gs_train.run_leave_one_out(
             X_train,
             data.y_train,
             active_feature_names=feature_names,
             **kwargs,
         )
-        return data.y_train, gs_point_prediction(gs_train, mu_log), data.train_df
+        return data.y_train, mu_log, std_log, data.train_df
 
     if data.test_features is None or data.y_test is None or data.test_df is None:
         raise ValueError("test data is required for test evaluation")
@@ -456,8 +470,8 @@ def evaluate_gs(
         **kwargs,
     )
     X_test = data.test_features.loc[:, list(feature_names)].to_numpy(dtype=np.float64)
-    mu_log, _std_log = gs_train.posterior_from_bundle(bundle, X_test)
-    return data.y_test, gs_point_prediction(gs_train, mu_log), data.test_df
+    mu_log, std_log = gs_train.posterior_from_bundle(bundle, X_test)
+    return data.y_test, mu_log, std_log, data.test_df
 
 
 def ridge_default_params() -> dict[str, Any]:

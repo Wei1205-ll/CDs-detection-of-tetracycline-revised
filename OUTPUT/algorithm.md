@@ -34,12 +34,14 @@ python OUTPUT/run_best_models_and_recovery.py
 | `concentration_GS/amortized_output/best_{train,test,loo}/` | GS 模型 `amortized_posterior_model.pt` |
 | `OUTPUT/{train,test,LOO}/predict/` | Ridge 预测 `rgb_predictions.csv` 和指标 |
 | `OUTPUT/{train,test,LOO}/predict_exp/` | EXP 预测 `exp_predictions.csv` 和指标 |
-| `OUTPUT/{train,test,LOO}/predict_gs/` | GS 后验中位数预测 `gs_posterior_summary.csv` 和指标 |
+| `OUTPUT/{train,test,LOO}/predict_gs/` | GS 后验中位数与均值 `gs_posterior_summary.csv` 和指标 |
 | `OUTPUT/{train,test,LOO}/results/` | 样本回收率、浓度分组汇总、热图数据和图像 |
 
 回收率按 `预测浓度 / 加标浓度 × 100%` 计算。加标浓度为 0 时留空。RSD 按 `组内样本标准差 / |组内均值| × 100%` 计算，需要至少两条有效记录和非零均值。`model_recovery_summary.csv` 包含样本数和对应的汇总值。
 
 EXP 导出按当前模式的 `selected_channel` 写入 `selected_for_mode`。当前 `train` 和 `test` 的标记是 `ln_G_sig`，`LOO` 是 `ln_B_sig`。`application/models/current_work/` 是独立的桌面发布目录。发布时应核对拟合通道、模型特征和同一批样本的预测。
+
+GS 新导出的 `posterior_mean` 由后验分布计算，评估和回收率使用 `posterior_median`。早期输出和桌面结果归档中的 `posterior_mean` 曾复制中位数，读取实际后验均值时应使用修正脚本重新生成的结果。
 
 ## GS 留一法重建对照
 

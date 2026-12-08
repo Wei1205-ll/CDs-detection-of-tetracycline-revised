@@ -4,8 +4,17 @@
 
 ## 运行
 
+在仓库根目录使用已安装项目依赖的虚拟环境启动应用。
+
+Windows PowerShell
+
+```powershell
+.\.venv\Scripts\python.exe application\app.py
+```
+
+Linux
+
 ```bash
-cd /home/jzh/CDs
 ./.venv/bin/python application/app.py
 ```
 
